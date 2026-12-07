@@ -1,0 +1,1378 @@
+/* ============================================================================
+   TEMA WARNA (Dark Forest Green & Soft Mint + opsi Light Mode)
+   ============================================================================ */
+:root {
+  --bg:           #0B1210;
+  --surface:      #0E1713;
+  --surface-2:    #14221C;
+  --surface-3:    #1B2E26;
+  --border:       #233930;
+  --text:         #EAF4F0;
+  --text-muted:   #8EA89C;
+  --accent:       #7FD1A8;
+  --accent-strong:#5FAE87;
+  --accent-soft:  rgba(127, 209, 168, 0.14);
+  --danger:       #F87171;
+  --danger-soft:  rgba(248, 113, 113, 0.14);
+  --warn:         #FBBF24;
+  --warn-soft:    rgba(251, 191, 36, 0.15);
+  --fire:         #FB923C;
+  --fire-soft:    rgba(251, 146, 60, 0.16);
+  --info:         #60A5FA;
+  --info-soft:    rgba(96, 165, 250, 0.14);
+  --shadow:       0 10px 28px rgba(0, 0, 0, 0.30);
+  --radius:       14px;
+  --radius-sm:    10px;
+  --font-sans:    'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  --font-mono:    ui-monospace, 'Cascadia Code', 'Fira Code', monospace;
+}
+
+body.light-theme {
+  --bg:           #F1F5F3;
+  --surface:      #FFFFFF;
+  --surface-2:    #F5F9F7;
+  --surface-3:    #E8F1EC;
+  --border:       #D2E1D9;
+  --text:         #10201A;
+  --text-muted:   #556E63;
+  --accent:       #158C61;
+  --accent-strong:#0F6E4C;
+  --accent-soft:  rgba(21, 140, 97, 0.11);
+  --danger:       #DC2626;
+  --danger-soft:  rgba(220, 38, 38, 0.10);
+  --warn:         #D97706;
+  --warn-soft:    rgba(217, 119, 6, 0.12);
+  --fire:         #EA580C;
+  --fire-soft:    rgba(234, 88, 12, 0.12);
+  --info:         #2563EB;
+  --info-soft:    rgba(37, 99, 235, 0.10);
+  --shadow:       0 6px 20px rgba(16, 32, 26, 0.06);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  line-height: 1.45;
+  min-height: 100vh;
+  transition: background 0.2s, color 0.2s;
+}
+
+/* ============================================================================
+   APP SHELL: SIDEBAR KIRI + AREA UTAMA KANAN
+   ============================================================================ */
+.shell {
+  display: grid;
+  grid-template-columns: 248px 1fr;
+  min-height: 100vh;
+}
+
+/* SIDEBAR */
+.sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 18px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 4px 6px;
+}
+
+.brand-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.brand h1 {
+  font-size: 0.96rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.brand span {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.nav-section-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 0 10px;
+  margin-bottom: -8px;
+}
+
+.nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.14s ease;
+}
+
+.nav-btn:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.nav-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.nav-badge {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--text-muted);
+}
+
+.nav-btn.active .nav-badge {
+  background: var(--accent);
+  color: #07140E;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+
+.mini-status-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 0.76rem;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mini-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.mini-row span {
+  color: var(--text-muted);
+}
+
+.mini-row strong {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+}
+
+/* ============================================================================
+   WORKSPACE KANAN (TOPBAR + CONTENT VIEW)
+   ============================================================================ */
+.workspace {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.page-title {
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--danger);
+}
+
+.status-pill.online .dot { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.status-pill.sim .dot    { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+.status-pill.fire .dot   { background: var(--fire); box-shadow: 0 0 8px var(--fire); }
+.status-pill.info .dot   { background: var(--info); box-shadow: 0 0 8px var(--info); }
+
+.toggle-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 0.8rem;
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+}
+
+.toggle-chip input {
+  accent-color: var(--accent);
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
+
+.content {
+  padding: 20px 22px 28px;
+  max-width: 1240px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* TAB VIEWS */
+.tab-panel {
+  display: none;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tab-panel.active {
+  display: flex;
+}
+
+/* ============================================================================
+   BUTTONS & INPUTS
+   ============================================================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+  user-select: none;
+}
+
+.btn:hover {
+  border-color: var(--accent);
+  background: var(--surface-3);
+}
+
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #06140E;
+}
+
+.btn-primary:hover {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+.btn-soft {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn-fire {
+  background: var(--fire-soft);
+  border-color: var(--fire);
+  color: var(--fire);
+}
+
+.btn-fire:hover {
+  background: var(--fire);
+  color: #0B1210;
+}
+
+.btn-danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #FFFFFF;
+}
+
+.btn-danger:hover { filter: brightness(1.08); }
+
+.btn-danger-soft {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.btn-sm {
+  padding: 6px 11px;
+  font-size: 0.78rem;
+}
+
+.btn-icon {
+  padding: 7px 9px;
+}
+
+.emergency-top {
+  background: var(--danger);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 8px 14px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.emergency-top:hover { filter: brightness(1.08); }
+.emergency-top:active { transform: scale(0.96); }
+
+/* ============================================================================
+   CARDS & GRIDS
+   ============================================================================ */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: var(--shadow);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.card-title {
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+
+.card-sub {
+  font-size: 0.77rem;
+  color: var(--text-muted);
+}
+
+.pill {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--accent);
+}
+
+.pill-fire {
+  background: var(--fire-soft);
+  border-color: var(--fire);
+  color: var(--fire);
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.grid-camera {
+  display: grid;
+  grid-template-columns: 1.35fr 0.85fr;
+  gap: 16px;
+}
+
+.grid-modes {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+
+/* ============================================================================
+   MODE CARDS
+   ============================================================================ */
+.mode-card {
+  background: var(--surface-2);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 13px 14px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  transition: all 0.14s ease;
+}
+
+.mode-card:hover { border-color: var(--accent); }
+
+.mode-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: var(--surface-3);
+  color: var(--text-muted);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.mode-card strong {
+  display: block;
+  font-size: 0.86rem;
+}
+
+.mode-card small {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.mode-card.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.mode-card.active .mode-icon {
+  background: var(--accent);
+  color: #06140E;
+}
+
+.mode-card.active-stop {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.mode-card.active-stop .mode-icon {
+  background: var(--danger);
+  color: #fff;
+}
+
+.mode-card.active-fire {
+  border-color: var(--fire);
+  background: var(--fire-soft);
+}
+
+.mode-card.active-fire .mode-icon {
+  background: var(--fire);
+  color: #0B1210;
+}
+
+/* ============================================================================
+   MISSION TIMELINE BANNER (FASE 1 STANDBY -> FASE 2 CARI & PADAMKAN -> FASE 3 PULANG)
+   ============================================================================ */
+.mission-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.m-step {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  opacity: 0.62;
+  transition: all 0.2s;
+}
+
+.m-step.current {
+  opacity: 1;
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.m-step.current-fire {
+  opacity: 1;
+  border-color: var(--fire);
+  background: var(--fire-soft);
+}
+
+.m-step-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+}
+
+.m-step strong {
+  font-size: 0.84rem;
+}
+
+.m-step small {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+/* ============================================================================
+   SENSOR 8-CH & LIVE ERROR GRAPH
+   ============================================================================ */
+.monitor-split {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  gap: 14px;
+  align-items: center;
+}
+
+.sensor-strip {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 7px;
+}
+
+.sensor-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 8px 3px;
+  text-align: center;
+  transition: all 0.08s;
+}
+
+.sensor-led {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin: 0 auto 5px;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+}
+
+.sensor-box.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.sensor-box.on .sensor-led {
+  background: var(--accent);
+  box-shadow: 0 0 9px var(--accent);
+  border-color: var(--accent);
+}
+
+.sensor-id {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.sensor-adc {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--text-muted);
+}
+
+.chart-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 8px 11px;
+}
+
+.chart-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.73rem;
+  color: var(--text-muted);
+  margin-bottom: 5px;
+}
+
+.chart-head strong {
+  font-family: var(--font-mono);
+  color: var(--accent);
+}
+
+canvas.error-canvas {
+  width: 100%;
+  height: 58px;
+  display: block;
+}
+
+.quick-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.stat-chip {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stat-chip span {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  display: block;
+}
+
+.stat-chip strong {
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+}
+
+/* ============================================================================
+   KAMERA DETEKSI API & VERIFIKASI 2 TAHAP
+   ============================================================================ */
+.camera-stage {
+  position: relative;
+  background: #050908;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#camVideo {
+  display: none;
+}
+
+#camCanvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.cam-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 20px;
+  pointer-events: none;
+}
+
+.cam-placeholder.hidden {
+  display: none;
+}
+
+.cam-hud-top {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+}
+
+.hud-tag {
+  background: rgba(11, 18, 16, 0.82);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 4px 9px;
+  border-radius: 7px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.hud-tag.alert {
+  border-color: var(--fire);
+  color: var(--fire);
+}
+
+.verify-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.verify-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+}
+
+.verify-head strong {
+  font-family: var(--font-mono);
+  color: var(--fire);
+}
+
+.progress-track {
+  height: 12px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  position: relative;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--warn), var(--fire));
+  transition: width 0.08s linear;
+}
+
+.progress-marker {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.stage-chips {
+  display: flex;
+  gap: 8px;
+}
+
+.stage-chip {
+  flex: 1;
+  text-align: center;
+  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.stage-chip.done {
+  border-color: var(--fire);
+  background: var(--fire-soft);
+  color: var(--fire);
+  font-weight: 700;
+}
+
+.stage-chip.locked {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* ============================================================================
+   PID CONTROLS, SLIDERS & FORM FIELDS
+   ============================================================================ */
+.presets-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.preset-btn {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--text);
+  transition: all 0.14s;
+}
+
+.preset-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.preset-btn strong {
+  display: block;
+  font-size: 0.82rem;
+}
+
+.preset-btn small {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.control-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.control-item {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.control-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.control-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.control-help {
+  font-size: 0.71rem;
+  color: var(--text-muted);
+}
+
+.stepper-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.step-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+
+.step-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+input[type="range"] {
+  flex: 1;
+  accent-color: var(--accent);
+  height: 5px;
+  cursor: pointer;
+}
+
+input[type="number"],
+input[type="text"],
+select {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  padding: 7px 10px;
+  outline: none;
+}
+
+input[type="number"] {
+  width: 72px;
+  height: 32px;
+  text-align: center;
+  color: var(--accent);
+  font-weight: 700;
+  padding: 4px;
+}
+
+select {
+  font-family: var(--font-sans);
+  cursor: pointer;
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+select:focus {
+  border-color: var(--accent);
+}
+
+.cam-device-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cam-device-row select {
+  flex: 1;
+  min-width: 180px;
+}
+
+.room-presets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+
+.room-presets .preset-btn {
+  padding: 8px 9px;
+}
+
+.pill-info {
+  background: var(--info-soft);
+  border-color: var(--info);
+  color: var(--info);
+}
+
+.pill-warn {
+  background: var(--warn-soft);
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.ml-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ml-box .btn.recording {
+  transform: scale(0.97);
+  box-shadow: 0 0 14px var(--fire);
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.field-group label {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.btn-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn-row .btn {
+  flex: 1;
+}
+
+/* ============================================================================
+   MANUAL D-PAD
+   ============================================================================ */
+.dpad-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 10px 0;
+}
+
+.dpad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 102px);
+  grid-template-rows: repeat(3, 78px);
+  gap: 11px;
+}
+
+.dpad-key {
+  background: var(--surface-2);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-weight: 700;
+  font-size: 0.84rem;
+  user-select: none;
+  touch-action: none;
+  transition: all 0.1s ease;
+}
+
+.dpad-key .kbd {
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.dpad-key:hover { border-color: var(--accent); }
+
+.dpad-key.pressed,
+.dpad-key:active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #06140E;
+  transform: scale(0.95);
+}
+
+.dpad-key.pressed .kbd { color: #06140E; }
+
+.dpad-key.stop-key {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.dpad-key.stop-key.pressed,
+.dpad-key.stop-key:active {
+  background: var(--danger);
+  color: #fff;
+}
+
+/* ============================================================================
+   LOG CONSOLE
+   ============================================================================ */
+.log-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  height: 170px;
+  overflow-y: auto;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.log-line {
+  display: flex;
+  gap: 8px;
+}
+
+.log-time { color: var(--text-muted); flex-shrink: 0; }
+.log-msg.ok   { color: var(--accent); }
+.log-msg.fire { color: var(--fire); }
+.log-msg.warn { color: var(--warn); }
+.log-msg.err  { color: var(--danger); }
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  color: var(--text);
+  padding: 11px 16px;
+  border-radius: 10px;
+  font-size: 0.83rem;
+  font-weight: 600;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  transform: translateY(12px);
+  transition: all 0.2s ease;
+  pointer-events: none;
+  z-index: 200;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ============================================================================
+   SENSOR API DIGITAL (5 BUAH) + PENUNJUK ARAH + KALIBRASI KAMERA (v4)
+   ============================================================================ */
+.flame-strip {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.sensor-box.flame {
+  padding: 10px 4px;
+}
+
+.sensor-box.flame .sensor-adc {
+  font-size: 0.64rem;
+  line-height: 1.2;
+  margin-top: 2px;
+}
+
+.sensor-box.flame.on {
+  border-color: var(--fire);
+  background: var(--fire-soft);
+}
+
+.sensor-box.flame.on .sensor-led {
+  background: var(--fire);
+  border-color: var(--fire);
+  box-shadow: 0 0 11px var(--fire);
+}
+
+.sensor-box.flame.clickable {
+  cursor: pointer;
+  user-select: none;
+}
+
+.flame-dir-wrap {
+  margin-top: 14px;
+}
+
+.flame-dir {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.flame-dir::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  bottom: -3px;
+  width: 1px;
+  background: var(--border);
+}
+
+.flame-dir-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--fire);
+  box-shadow: 0 0 12px var(--fire);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: left 0.15s, opacity 0.15s;
+}
+
+.flame-dir-dot.show {
+  opacity: 1;
+}
+
+.flame-dir-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--text-muted);
+}
+
+.calib-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.calib-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.calib-status {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 14px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.calib-status .ok {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.calib-hint {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+#camCanvas {
+  cursor: crosshair;
+  touch-action: none;
+}
+
+/* ============================================================================
+   RESPONSIVE (MOBILE / TABLET)
+   ============================================================================ */
+@media (max-width: 980px) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: static;
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  .nav-section-label,
+  .sidebar-footer {
+    display: none;
+  }
+
+  .nav-list {
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+
+  .nav-btn {
+    white-space: nowrap;
+    padding: 9px 12px;
+  }
+
+  .grid-modes,
+  .quick-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .grid-camera,
+  .grid-2,
+  .monitor-split,
+  .control-grid-2,
+  .mission-steps {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 540px) {
+  .presets-row,
+  .grid-modes,
+  .quick-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .dpad-grid {
+    grid-template-columns: repeat(3, 84px);
+    grid-template-rows: repeat(3, 68px);
+  }
+}

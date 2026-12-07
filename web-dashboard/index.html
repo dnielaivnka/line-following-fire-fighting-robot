@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Line Follower &amp; Fire Mission Studio (v7)</title>
+  <link rel="stylesheet" href="style.css?v=7" />
+  <!-- MQTT.js CDN untuk komunikasi MQTT WebSocket -->
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <!-- TensorFlow.js & MobileNet v2 CDN untuk Deteksi Api Transfer Learning -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js"></script>
+</head>
+<body>
+  <div class="shell">
+
+    <!-- ==================================================================
+         SIDEBAR MENU NAVIGASI
+         ================================================================== -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="4" y="4" width="16" height="16" rx="3"/>
+            <path d="M9 9h6v6H9zM9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>
+          </svg>
+        </div>
+        <div>
+          <h1>LF Fire Studio</h1>
+          <span>ESP32-S2 • Wi-Fi Always-ON</span>
+        </div>
+      </div>
+
+      <div class="nav-section-label">Menu Utama</div>
+      <nav class="nav-list" aria-label="Navigasi Utama">
+        <button class="nav-btn active" data-tab="dashboard">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          Dashboard &amp; Mode
+        </button>
+
+        <button class="nav-btn" data-tab="camera">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          Kamera Deteksi Api
+          <span id="navCamBadge" class="nav-badge">OFF</span>
+        </button>
+
+        <button class="nav-btn" data-tab="pid">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          Tuning PID &amp; Speed
+        </button>
+
+        <button class="nav-btn" data-tab="manual">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20M12 2l-3 3M12 2l3 3M12 22l-3-3M12 22l3-3"/></svg>
+          Manual Drive
+        </button>
+
+        <button class="nav-btn" data-tab="settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Koneksi &amp; MQTT
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="mini-status-box">
+          <div class="mini-row"><span>Mode Aktif</span><strong id="sideMode">IDLE</strong></div>
+          <div class="mini-row"><span>Tahap Misi</span><strong id="sideStage">STANDBY</strong></div>
+          <div class="mini-row"><span>WiFi ESP32</span><strong id="sideWifi">OFFLINE</strong></div>
+          <div class="mini-row"><span>Sensor Api</span><strong id="sideFlame">BERSIH</strong></div>
+          <div class="mini-row"><span>MQTT</span><strong id="sideMqtt">OFFLINE</strong></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================================================================
+         WORKSPACE KANAN
+         ================================================================== -->
+    <div class="workspace">
+      <!-- TOPBAR PERSISTEN -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <h2 id="pageTitle" class="page-title">Dashboard &amp; Kontrol Mode</h2>
+        </div>
+
+        <div class="topbar-right">
+          <label class="toggle-chip" title="Uji semua fitur, kamera, dan siklus misi tanpa ESP32">
+            <input type="checkbox" id="simToggle" />
+            <span>Mode Simulasi</span>
+          </label>
+
+          <div id="espStatusPill" class="status-pill">
+            <span class="dot"></span>
+            <span id="espStatusText">OFFLINE</span>
+          </div>
+
+          <div id="mqttStatusPill" class="status-pill">
+            <span class="dot"></span>
+            <span id="mqttStatusText">MQTT: OFF</span>
+          </div>
+
+          <button id="btnTheme" class="btn btn-icon" title="Ganti Tema Gelap / Terang" aria-label="Ganti Tema">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          </button>
+
+          <button id="btnEmergency" class="emergency-top" title="Hentikan motor dan kipas seketika">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            E-STOP
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+
+        <!-- ==============================================================
+             TAB 1: DASHBOARD & MODE OPERASI
+             ============================================================== -->
+        <section id="tab-dashboard" class="tab-panel active">
+          <!-- Pilihan Mode Robot -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Pilih Mode Operasi Robot</div>
+                <div class="card-sub">Atur mode tuning atau luncurkan Misi Pemadam Api (WiFi tetap ON, 5 sensor api digital aktif)</div>
+              </div>
+              <span id="dashModePill" class="pill">MODE: IDLE</span>
+            </div>
+
+            <div class="grid-modes">
+              <button class="mode-card active-stop" data-mode="idle">
+                <div class="mode-icon">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                </div>
+                <div>
+                  <strong>STOP / IDLE</strong>
+                  <small>Diam (Kamera OFF)</small>
+                </div>
+              </button>
+
+              <button class="mode-card" data-mode="auto">
+                <div class="mode-icon">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19c4-8 6-14 8-14s4 6 8 14"/><circle cx="12" cy="5" r="2"/></svg>
+                </div>
+                <div>
+                  <strong>AUTO PID LINE</strong>
+                  <small>Fokus tes garis PID</small>
+                </div>
+              </button>
+
+              <button class="mode-card" data-mode="manual">
+                <div class="mode-icon">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v20M2 12h20M12 2l-3 3M12 2l3 3"/></svg>
+                </div>
+                <div>
+                  <strong>MANUAL DRIVE</strong>
+                  <small>Kendali D-Pad / WASD</small>
+                </div>
+              </button>
+
+              <button class="mode-card" data-mode="camera_armed">
+                <div class="mode-icon">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                </div>
+                <div>
+                  <strong>SIAGA KAMERA</strong>
+                  <small>Auto-jalan saat api</small>
+                </div>
+              </button>
+
+              <button class="mode-card" data-mode="fire_mission">
+                <div class="mode-icon">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2c.5 4.5-3 6.5-3 10.5a4 4 0 0 0 8 0c0-3-1.5-5-3-7 .2 2-1 3-2 3.5 0-2.5 1-4.5 0-7z"/></svg>
+                </div>
+                <div>
+                  <strong>START MISI MANUAL</strong>
+                  <small>Langsung cari &amp; pulang</small>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Siklus Misi Pemadaman Otomatis -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Alur Siklus Misi (Kamera MQTT → Cari &amp; Padamkan Api → Putar 180° → Pulang)</div>
+                <div class="card-sub">Memantau fase &amp; sub-tahap misi otomatis. WiFi &amp; telemetri tetap ON di semua fase.</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span id="dashStagePill" class="pill">STAGE: STANDBY</span>
+                <button id="btnGoCamera" class="btn btn-fire btn-sm">Buka Kamera Api</button>
+              </div>
+            </div>
+
+            <div class="mission-steps">
+              <div id="stepPhase1" class="m-step current">
+                <div class="m-step-head"><span>FASE 1</span><span>KAMERA</span></div>
+                <strong>Standby &amp; Pantau Kamera</strong>
+                <small>Menunggu verifikasi api dari webcam, lalu kirim MQTT trigger. Setelah robot bergerak, webcam boleh disingkirkan.</small>
+              </div>
+
+              <div id="stepPhase2" class="m-step">
+                <div class="m-step-head"><span>FASE 2</span><span>SENSOR API</span></div>
+                <strong>Cari &amp; Padamkan Api</strong>
+                <small>Robot mencari api dengan 5 sensor api digital (lihat panel di bawah), berhenti, lalu kipas meniup.</small>
+              </div>
+
+              <div id="stepPhase3" class="m-step">
+                <div class="m-step-head"><span>FASE 3</span><span>PULANG</span></div>
+                <strong>Api Padam &amp; Kembali Pulang</strong>
+                <small>Semua sensor api bersih → lapor FIRE_EXTINGUISHED via MQTT, lalu pulang ikut garis.</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sensor Api Digital (5 buah) -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Sensor Api Digital (D1 – D5) — Live</div>
+                <div class="card-sub">Bisa dinonaktifkan sementara saat tuning PID agar tidak mengganggu jalannya robot</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button id="btnToggleFlame" class="btn btn-soft btn-sm">Sensor Api: AKTIF</button>
+                <span id="flamePill" class="pill">API: TIDAK ADA</span>
+              </div>
+            </div>
+
+            <div id="dashFlameStrip" class="flame-strip"></div>
+
+            <div class="flame-dir-wrap">
+              <div class="flame-dir">
+                <div id="flameDirDot" class="flame-dir-dot"></div>
+              </div>
+              <div class="flame-dir-labels"><span>KIRI</span><span>DEPAN</span><span>KANAN</span></div>
+            </div>
+          </div>
+
+          <!-- Monitor Sensor Garis & Statistik Cepat -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Monitor Sensor Garis (DT-Sense S1 – S8) &amp; Grafik Error</div>
+                <div class="card-sub">Sensor garis aktif sepanjang misi — WiFi tidak pernah dimatikan</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span id="calStatusPill" class="pill pill-warn">BELUM KALIBRASI</span>
+                <button id="btnCalibrateLine" class="btn btn-soft btn-sm" title="Geser sensor di atas garis hitam & putih selama 4 detik">Kalibrasi Garis (4 dtk)</button>
+                <span id="dashErrorPill" class="pill">ERROR: 0.00</span>
+              </div>
+            </div>
+
+            <div class="monitor-split">
+              <div id="dashSensorStrip" class="sensor-strip"></div>
+              <div class="chart-box">
+                <div class="chart-head">
+                  <span>PID Error Live</span>
+                  <strong id="dashValError">0.00</strong>
+                </div>
+                <canvas id="dashErrorCanvas" class="error-canvas" width="320" height="58"></canvas>
+              </div>
+            </div>
+
+            <div class="quick-stats">
+              <div class="stat-chip">
+                <div><span>Warna Garis</span><strong id="valPolarity">HITAM</strong></div>
+                <button id="btnPolarity" class="btn btn-sm">Ubah</button>
+              </div>
+              <div class="stat-chip">
+                <div><span>Kipas L9110</span><strong id="valFan">OFF</strong></div>
+                <button id="btnFan" class="btn btn-sm">Toggle</button>
+              </div>
+              <div class="stat-chip">
+                <div><span>PID Aktif</span><strong id="valPidSummary">22 / 0.00 / 14</strong></div>
+                <button id="btnGoPid" class="btn btn-sm">Atur</button>
+              </div>
+              <div class="stat-chip">
+                <div><span>Base Speed</span><strong id="valSpdSummary">110 PWM</strong></div>
+                <span class="pill">AUTO</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==============================================================
+             TAB 2: KAMERA DETEKSI API (ANTI CAHAYA + VERIFIKASI 2 TAHAP)
+             ============================================================== -->
+        <section id="tab-camera" class="tab-panel">
+          <div class="grid-camera">
+            <!-- Feed Kamera + Bounding Box -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Kamera Pemantau Api v6 (ML MobileNet + Fisika CV)</div>
+                  <div class="card-sub">Transfer Learning CNN MobileNet + k-NN langsung di browser (atau Mode Fisika CV offline)</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span id="hudConfPill" class="pill">SKOR: 0%</span>
+                  <span id="camStatusPill" class="pill">KAMERA OFF</span>
+                </div>
+              </div>
+
+              <div class="cam-device-row">
+                <select id="camDeviceSelect" aria-label="Pilih Kamera">
+                  <option value="">Kamera Default (Klik Nyalakan / Refresh)</option>
+                </select>
+                <button id="btnRefreshCams" class="btn btn-sm" title="Deteksi webcam USB / DroidCam yang terhubung">Refresh Kamera</button>
+              </div>
+
+              <div class="camera-stage">
+                <video id="camVideo" playsinline muted></video>
+                <canvas id="camCanvas" width="640" height="480"></canvas>
+
+                <div id="camPlaceholder" class="cam-placeholder">
+                  <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                  <div>
+                    <strong>Kamera Belum Aktif</strong><br />
+                    <small>Klik <em>Nyalakan Webcam</em> untuk kamera asli, atau <em>Simulasi Api</em> untuk uji (ada lampu, pantulan, &amp; kotak oranye yang harus ditolak).</small>
+                  </div>
+                </div>
+
+                <div class="cam-hud-top">
+                  <span id="hudReason" class="hud-tag">STANDBY</span>
+                  <span id="hudPixels" class="hud-tag">PX: 0 | CORE: 0</span>
+                </div>
+              </div>
+
+              <!-- Progress Bar Verifikasi 2 Tahap -->
+              <div class="verify-box">
+                <div class="verify-head">
+                  <span>Verifikasi Kestabilan Api (Anti Salah Picu)</span>
+                  <strong id="verifyPctText">0% (0.0s / 2.0s)</strong>
+                </div>
+                <div class="progress-track">
+                  <div id="verifyBar" class="progress-fill"></div>
+                  <div class="progress-marker" title="Batas Konfirmasi Tahap 1"></div>
+                </div>
+                <div class="stage-chips">
+                  <div id="stageChip1" class="stage-chip">Konfirmasi 1/2 (1.0s)</div>
+                  <div id="stageChip2" class="stage-chip">Konfirmasi 2/2 (2.0s) -> MQTT</div>
+                </div>
+              </div>
+
+              <div class="btn-row">
+                <button id="btnStartCam" class="btn btn-primary">Nyalakan Webcam</button>
+                <button id="btnSimCam" class="btn btn-fire">Simulasi Api (Test)</button>
+                <button id="btnStopCam" class="btn">Matikan Kamera</button>
+                <button id="btnResetTrigger" class="btn btn-soft">Reset Kunci Trigger</button>
+              </div>
+
+              <div class="calib-box">
+                <div class="calib-row">
+                  <button id="btnCalibrate" class="btn btn-primary btn-sm">Kalibrasi Latar (lilin PADAM)</button>
+                  <button id="btnClearCalib" class="btn btn-sm">Hapus Kalibrasi</button>
+                  <button id="btnClearRoi" class="btn btn-sm">Hapus Zona Pantau</button>
+                  <button id="btnExpDown" class="btn btn-sm" title="Gelapkan gambar webcam (jika didukung)">Exposure −</button>
+                  <button id="btnExpUp" class="btn btn-sm" title="Terangkan gambar webcam (jika didukung)">Exposure +</button>
+                  <button id="btnSimFlame" class="btn btn-sm" style="display:none;">Padamkan Api Simulasi</button>
+                </div>
+                <div class="calib-status">
+                  <span id="calibStatus">Latar: belum dikalibrasi</span>
+                  <span id="roiStatus">Zona pantau: seluruh layar</span>
+                </div>
+                <small class="calib-hint">Tarik (drag) mouse di atas video untuk menggambar <strong>Zona Pantau</strong> di sekitar lilin. Lakukan <strong>Kalibrasi Latar</strong> saat lilin masih padam dan kamera sudah diam di posisi akhir. Jika nyala api tampak <strong>putih polos</strong> di layar, tekan <strong>Exposure −</strong> sampai tepi api terlihat oranye.</small>
+              </div>
+            </div>
+
+            <!-- Panel Pelatihan ML (MobileNet) & Pengaturan Filter -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Mode Deteksi &amp; Pelatihan ML (v6)</div>
+                  <div class="card-sub">Gunakan Machine Learning (MobileNet) untuk akurasi tinggi, atau Fisika CV untuk offline</div>
+                </div>
+              </div>
+
+              <!-- Switch Mode ML vs CV -->
+              <div class="btn-row">
+                <button id="btnModeMl" class="btn btn-primary btn-sm">Mode ML (MobileNet)</button>
+                <button id="btnModeCv" class="btn btn-sm">Mode Fisika CV (Offline)</button>
+              </div>
+
+              <!-- PANEL ML: MobileNet + Weighted Cosine k-NN -->
+              <div id="mlPanel" class="ml-box">
+                <div class="verify-head">
+                  <span id="mlModelStatus">Status ML: Menunggu webcam aktif...</span>
+                  <strong id="mlSampleBadge">Aman: 0 | Api: 0</strong>
+                </div>
+
+                <div class="btn-row">
+                  <button id="btnTrainSafe" class="btn btn-soft" title="Arahkan ke ruangan, benda putih, senter, lalu TAHAN 3 detik">
+                    Tahan: Latih BUKAN API
+                  </button>
+                  <button id="btnTrainFire" class="btn btn-fire" title="Nyalakan korek/lilin di depan kamera, lalu TAHAN 3 detik">
+                    Tahan: Latih API
+                  </button>
+                </div>
+
+                <div class="control-item">
+                  <div class="control-top">
+                    <span class="control-label">Ambang Keyakinan ML (%)</span>
+                    <span class="control-help">Di atas nilai ini dianggap API (default 78%)</span>
+                  </div>
+                  <div class="stepper-row">
+                    <input id="mlThrRange" type="range" min="55" max="95" step="1" value="78" />
+                    <input id="mlThrNum" type="number" min="55" max="95" step="1" value="78" />
+                  </div>
+                </div>
+
+                <div class="btn-row">
+                  <button id="btnReloadMl" class="btn btn-sm">Muat Model ML</button>
+                  <button id="btnClearMl" class="btn btn-danger-soft btn-sm">Reset Data Latih</button>
+                </div>
+
+                <small class="calib-hint">
+                  <strong>Cara Latih Cepat (6 detik):</strong> (1) Nyalakan Webcam, tunggu status <em>MobileNet siap</em>.
+                  (2) Arahkan ke ruangan / rice cooker / senter HP &rarr; <strong>tahan tombol Latih BUKAN API 3 dtk</strong> (~25 sampel).
+                  (3) Nyalakan korek / lilin &rarr; <strong>tahan tombol Latih API 3 dtk</strong> (~25 sampel).
+                  Data otomatis tersimpan di browser!
+                </small>
+              </div>
+
+              <div class="btn-row">
+                <label class="toggle-chip" style="flex:1;justify-content:center;">
+                  <input type="checkbox" id="chkAutoTrigger" checked />
+                  <span>Auto-Kirim MQTT</span>
+                </label>
+                <label class="toggle-chip" style="flex:1;justify-content:center;">
+                  <input type="checkbox" id="chkShowMask" />
+                  <span>Lihat Mask (CV)</span>
+                </label>
+              </div>
+
+              <div class="control-item">
+                <div class="control-top">
+                  <span class="control-label">Durasi Verifikasi (Detik)</span>
+                  <span class="control-help">Waktu tahan api sebelum kirim trigger MQTT</span>
+                </div>
+                <div class="stepper-row">
+                  <input id="fvVerifySec" type="range" min="1" max="5" step="0.5" value="2.0" />
+                  <input id="fvVerifySecNum" type="number" min="1" max="5" step="0.5" value="2.0" />
+                </div>
+              </div>
+
+              <!-- PANEL CV FISIKA (ditampilkan saat Mode Fisika CV dipilih) -->
+              <div id="cvPanel" style="display:none;flex-direction:column;gap:12px;">
+                <div id="roomPresetsRow" class="room-presets"></div>
+
+                <div class="control-item">
+                  <div class="control-top">
+                    <span class="control-label">Filter YCbCr (Cr − Cb Min)</span>
+                    <span class="control-help">Makin tinggi = makin kuat tolak kulit &amp; lampu hangat</span>
+                  </div>
+                  <div class="stepper-row">
+                    <input id="fvYcbcr" type="range" min="12" max="55" step="1" value="20" />
+                    <input id="fvYcbcrNum" type="number" min="12" max="55" step="1" value="20" />
+                  </div>
+                </div>
+
+                <div class="control-item">
+                  <div class="control-top">
+                    <span class="control-label">Filter Saturasi Min (%)</span>
+                    <span class="control-help">Makin tinggi = makin kuat tolak lampu putih</span>
+                  </div>
+                  <div class="stepper-row">
+                    <input id="fvMinSat" type="range" min="18" max="85" step="1" value="30" />
+                    <input id="fvMinSatNum" type="number" min="18" max="85" step="1" value="30" />
+                  </div>
+                </div>
+
+                <div class="control-item">
+                  <div class="control-top">
+                    <span class="control-label">Filter Kecerahan Min (%)</span>
+                    <span class="control-help">Tolak benda oranye gelap (baju/tembok)</span>
+                  </div>
+                  <div class="stepper-row">
+                    <input id="fvMinVal" type="range" min="45" max="95" step="1" value="65" />
+                    <input id="fvMinValNum" type="number" min="45" max="95" step="1" value="65" />
+                  </div>
+                </div>
+
+                <div class="control-item">
+                  <div class="control-top">
+                    <span class="control-label">Ukuran Blob Api Minimal (px)</span>
+                    <span class="control-help">Turunkan (14–20) jika korek/lilin jauh/kecil</span>
+                  </div>
+                  <div class="stepper-row">
+                    <input id="fvMinPx" type="range" min="10" max="300" step="2" value="20" />
+                    <input id="fvMinPxNum" type="number" min="10" max="300" step="2" value="20" />
+                  </div>
+                </div>
+
+                <div class="control-item">
+                  <div class="control-top">
+                    <span class="control-label">Sensitivitas Kedipan (%)</span>
+                    <span class="control-help">Taruh di antara lampu statis (0%) &amp; korek/lilin (&gt;0.4%)</span>
+                  </div>
+                  <div class="stepper-row">
+                    <input id="fvFlicker" type="range" min="0.1" max="10" step="0.1" value="0.4" />
+                    <input id="fvFlickerNum" type="number" min="0.1" max="10" step="0.1" value="0.4" />
+                  </div>
+                </div>
+
+                <label class="toggle-chip" style="justify-content:space-between;padding:9px 12px;">
+                  <span>Filter Ilmiah YCbCr (Celik &amp; Demirel)</span>
+                  <input type="checkbox" id="chkYcbcr" checked />
+                </label>
+
+                <label class="toggle-chip" style="justify-content:space-between;padding:9px 12px;">
+                  <span>Wajib Deteksi Inti Panas &amp; Warm Ring</span>
+                  <input type="checkbox" id="chkHotCore" checked />
+                </label>
+
+                <label class="toggle-chip" style="justify-content:space-between;padding:9px 12px;">
+                  <span>Wajib Dinamika Api (Kedip + Goyang Ujung)</span>
+                  <input type="checkbox" id="chkFlicker" checked />
+                </label>
+              </div>
+
+              <button id="btnManualFireTrigger" class="btn btn-fire">Kirim Trigger MQTT Manual (Uji Misi)</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==============================================================
+             TAB 3: TUNING PID & KECEPATAN (REAL-TIME)
+             ============================================================== -->
+        <section id="tab-pid" class="tab-panel">
+          <!-- Mini Sensor & Grafik agar bisa melihat respon saat tuning -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Pantauan Live Saat Tuning PID</div>
+                <div class="card-sub">Ubah angka di bawah sambil melihat kestabilan grafik error secara real-time</div>
+              </div>
+              <div class="btn-row" style="flex:0 0 auto;">
+                <button id="btnPidCalibrate" class="btn btn-soft btn-sm">Kalibrasi Garis (4 dtk)</button>
+                <button id="btnPidStartAuto" class="btn btn-primary btn-sm">Jalankan Auto PID</button>
+                <button id="btnPidStop" class="btn btn-danger-soft btn-sm">Stop Robot</button>
+              </div>
+            </div>
+            <div class="monitor-split">
+              <div id="pidSensorStrip" class="sensor-strip"></div>
+              <div class="chart-box">
+                <div class="chart-head">
+                  <span>PID Error Live</span>
+                  <strong id="pidValError">0.00</strong>
+                </div>
+                <canvas id="pidErrorCanvas" class="error-canvas" width="320" height="58"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Preset + Parameter PID -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Parameter PID &amp; Base Speed</div>
+                <div class="card-sub">Pilih preset cepat atau gunakan tombol − / +, slider, atau ketik angka langsung</div>
+              </div>
+              <label class="toggle-chip">
+                <input type="checkbox" id="autoApplyToggle" checked />
+                <span>Kirim Real-Time Otomatis</span>
+              </label>
+            </div>
+
+            <div id="presetsRow" class="presets-row"></div>
+
+            <div class="control-grid-2">
+              <div class="control-item">
+                <div class="control-top">
+                  <span class="control-label">Kp (Proportional)</span>
+                  <span class="control-help">Kekuatan belok koreksi</span>
+                </div>
+                <div class="stepper-row">
+                  <button class="step-btn" data-target="kp" data-dir="-1">−</button>
+                  <input id="kpRange" type="range" />
+                  <button class="step-btn" data-target="kp" data-dir="1">+</button>
+                  <input id="kpNum" type="number" />
+                </div>
+              </div>
+
+              <div class="control-item">
+                <div class="control-top">
+                  <span class="control-label">Kd (Derivative)</span>
+                  <span class="control-help">Peredam goyangan / osilasi</span>
+                </div>
+                <div class="stepper-row">
+                  <button class="step-btn" data-target="kd" data-dir="-1">−</button>
+                  <input id="kdRange" type="range" />
+                  <button class="step-btn" data-target="kd" data-dir="1">+</button>
+                  <input id="kdNum" type="number" />
+                </div>
+              </div>
+
+              <div class="control-item">
+                <div class="control-top">
+                  <span class="control-label">Ki (Integral)</span>
+                  <span class="control-help">Default 0.00 (koreksi menetap)</span>
+                </div>
+                <div class="stepper-row">
+                  <button class="step-btn" data-target="ki" data-dir="-1">−</button>
+                  <input id="kiRange" type="range" />
+                  <button class="step-btn" data-target="ki" data-dir="1">+</button>
+                  <input id="kiNum" type="number" />
+                </div>
+              </div>
+
+              <div class="control-item">
+                <div class="control-top">
+                  <span class="control-label">Base Speed (Auto PWM)</span>
+                  <span class="control-help">Kecepatan jalan normal (40–180)</span>
+                </div>
+                <div class="stepper-row">
+                  <button class="step-btn" data-target="baseSpeed" data-dir="-1">−</button>
+                  <input id="baseSpeedRange" type="range" />
+                  <button class="step-btn" data-target="baseSpeed" data-dir="1">+</button>
+                  <input id="baseSpeedNum" type="number" />
+                </div>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button id="btnApplyPid" class="btn btn-soft">Kirim Sementara ke RAM ESP32</button>
+              <button id="btnSavePid" class="btn btn-primary">Simpan Permanen ke Memori ESP32</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==============================================================
+             TAB 4: MANUAL DRIVE (REMOTE CONTROL)
+             ============================================================== -->
+        <section id="tab-manual" class="tab-panel">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Remote Control D-Pad</div>
+                  <div class="card-sub">Tahan tombol atau tekan keyboard W / A / S / D (otomatis berhenti saat dilepas)</div>
+                </div>
+                <span id="dirPill" class="pill">ARAH: STOP</span>
+              </div>
+
+              <div class="dpad-wrap">
+                <div class="dpad-grid">
+                  <div></div>
+                  <button class="dpad-key" data-dir="fwd">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+                    MAJU<span class="kbd">W / ↑</span>
+                  </button>
+                  <div></div>
+
+                  <button class="dpad-key" data-dir="left">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                    KIRI<span class="kbd">A / ←</span>
+                  </button>
+                  <button class="dpad-key stop-key" data-dir="stop">
+                    STOP<span class="kbd">SPACE</span>
+                  </button>
+                  <button class="dpad-key" data-dir="right">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    KANAN<span class="kbd">D / →</span>
+                  </button>
+
+                  <div></div>
+                  <button class="dpad-key" data-dir="bwd">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+                    MUNDUR<span class="kbd">S / ↓</span>
+                  </button>
+                  <div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Pengaturan Uji Motor &amp; Aktuator</div>
+                  <div class="card-sub">Atur PWM manual dan uji kipas pemadam L9110</div>
+                </div>
+              </div>
+
+              <div class="control-item">
+                <div class="control-top">
+                  <span class="control-label">Kecepatan Manual (PWM)</span>
+                  <span class="control-help">Rentang 40 – 180</span>
+                </div>
+                <div class="stepper-row">
+                  <button class="step-btn" data-target="manualSpeed" data-dir="-1">−</button>
+                  <input id="manualSpeedRange" type="range" />
+                  <button class="step-btn" data-target="manualSpeed" data-dir="1">+</button>
+                  <input id="manualSpeedNum" type="number" />
+                </div>
+              </div>
+
+              <div class="control-item">
+                <div class="control-top">
+                  <span class="control-label">Uji Kipas Pemadam (XD67 L9110)</span>
+                  <span class="control-help">GPIO 21 (INA) • INB → GND</span>
+                </div>
+                <div class="btn-row">
+                  <button id="btnManualFanOn" class="btn btn-soft">Nyalakan Kipas</button>
+                  <button id="btnManualFanOff" class="btn">Matikan Kipas</button>
+                </div>
+              </div>
+
+              <div class="control-item">
+                <div class="control-top">
+                  <span class="control-label">Uji Sensor Api Digital</span>
+                  <span class="control-help">Dekatkan korek/lilin ke tiap sensor</span>
+                </div>
+                <div id="manualFlameStrip" class="flame-strip"></div>
+              </div>
+
+              <div class="control-item">
+                <div class="control-top">
+                  <span class="control-label">Status Sensor Garis</span>
+                  <span class="control-help">Membantu memposisikan robot di garis start</span>
+                </div>
+                <div id="manualSensorStrip" class="sensor-strip"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==============================================================
+             TAB 5: KONEKSI ESP32, MQTT BROKER & LOG AKTIVITAS
+             ============================================================== -->
+        <section id="tab-settings" class="tab-panel">
+          <div class="grid-2">
+            <!-- Koneksi HTTP ESP32 -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Koneksi HTTP Lokal ESP32</div>
+                  <div class="card-sub">Digunakan untuk polling telemetri cepat &amp; tuning PID lokal</div>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="espHostInput">Alamat IP ESP32-S2 (Default Hotspot Windows: 192.168.137.100)</label>
+                <input id="espHostInput" type="text" placeholder="http://192.168.137.100" />
+              </div>
+
+              <div class="btn-row">
+                <button id="btnConnectEsp" class="btn btn-primary">Simpan &amp; Hubungkan ESP32</button>
+              </div>
+            </div>
+
+            <!-- Koneksi MQTT Broker -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Konfigurasi MQTT Broker (WebSocket)</div>
+                  <div class="card-sub">Jalur komunikasi pemicu kamera api &amp; laporan status misi</div>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="mqttBrokerInput">URL Broker WebSocket (wss:// atau ws://)</label>
+                <input id="mqttBrokerInput" type="text" placeholder="wss://broker.hivemq.com:8884/mqtt" />
+              </div>
+
+              <div class="field-group">
+                <label for="mqttPrefixInput">Prefix Topik MQTT</label>
+                <input id="mqttPrefixInput" type="text" placeholder="lf_dariyan_robot" />
+              </div>
+
+              <div class="btn-row">
+                <button id="btnConnectMqtt" class="btn btn-primary">Hubungkan MQTT</button>
+                <button id="btnDisconnectMqtt" class="btn">Putuskan</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Konfigurasi Misi & Sensor ESP32-S2 (Live via /api/config) -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Konfigurasi Misi &amp; Sensor ESP32-S2 (Simpan Permanen ke Flash)</div>
+                <div class="card-sub">Atur putar balik 180°, durasi balik ujung lintasan, dan polaritas sensor api tanpa upload ulang Arduino</div>
+              </div>
+              <button id="btnSaveEspConfig" class="btn btn-primary btn-sm">Simpan ke ESP32-S2</button>
+            </div>
+
+            <div class="control-grid-2">
+              <div class="field-group">
+                <label for="cfgUturnMin">Putar 180° Minimal (ms) — keluar garis lama</label>
+                <input id="cfgUturnMin" type="text" value="320" />
+              </div>
+              <div class="field-group">
+                <label for="cfgUturnMax">Putar 180° Maksimal (ms) — pengaman</label>
+                <input id="cfgUturnMax" type="text" value="1100" />
+              </div>
+              <div class="field-group">
+                <label for="cfgEolReturn">Tahan di Ujung Jalur Sebelum Balik (ms, mis. 3500 = 3.5 dtk)</label>
+                <input id="cfgEolReturn" type="text" value="3500" />
+              </div>
+              <div class="field-group" style="justify-content:flex-end;">
+                <label class="toggle-chip" style="justify-content:space-between;padding:9px 12px;">
+                  <span>Aktifkan 5 Sensor Api Digital (Matikan saat tuning PID)</span>
+                  <input type="checkbox" id="cfgFlameEnabled" checked />
+                </label>
+              </div>
+              <div class="field-group" style="justify-content:flex-end;">
+                <label class="toggle-chip" style="justify-content:space-between;padding:9px 12px;">
+                  <span>Sensor Api Aktif-LOW (Balik jika 5 kotak merah semua saat aman)</span>
+                  <input type="checkbox" id="cfgFlameInvert" checked />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Log Komunikasi & Sistem -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Log Aktivitas Sistem &amp; MQTT</div>
+                <div class="card-sub">Menampilkan setiap trigger kamera, pesan MQTT, dan pergantian fase misi</div>
+              </div>
+              <button id="btnClearLog" class="btn btn-sm">Bersihkan Log</button>
+            </div>
+            <div id="logBox" class="log-box"></div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">OK</div>
+
+  <script src="config.js?v=7"></script>
+  <script src="mqtt_client.js?v=7"></script>
+  <script src="ml_fire_classifier.js?v=7"></script>
+  <script src="fire_detector.js?v=7"></script>
+  <script src="app.js?v=8"></script>
+</body>
+</html>

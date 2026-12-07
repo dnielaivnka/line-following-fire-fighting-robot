@@ -1,0 +1,239 @@
+
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Fire Detection System</title>
+
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- HEADER -->
+        <header class="header">
+
+            <div>
+                <div class="eyebrow">ROBOT LINE FOLLOWER PROJECT</div>
+
+                <h1>FIRE DETECTION SYSTEM</h1>
+
+                <p>
+                    Computer Vision Based Candle Flame Detection
+                </p>
+            </div>
+
+            <div class="system-badge" id="cameraBadge">
+                CAMERA CONNECTING
+            </div>
+
+        </header>
+
+
+        <!-- CAMERA SECTION -->
+        <section class="panel">
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>Live Camera Detection</h2>
+                    <p>Real-time YOLO fire detection</p>
+                </div>
+
+                <span class="live-indicator">
+                    <span class="dot"></span>
+                    LIVE
+                </span>
+
+            </div>
+
+            <div class="camera-container">
+
+                <img
+                    id="cameraFeed"
+                    src="/video_feed"
+                    alt="Live Fire Detection Camera"
+                >
+
+            </div>
+
+            <div class="camera-footer">
+
+                <span id="cameraMessage">
+                    Menunggu kamera...
+                </span>
+
+                <span id="confidenceValue">
+                    Confidence: --
+                </span>
+
+            </div>
+
+        </section>
+
+
+        <!-- DETECTION SECTION -->
+        <section class="panel">
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>Fire Detection Validation</h2>
+
+                    <p>
+                        Api harus terdeteksi dua kali sebelum trigger MQTT
+                    </p>
+                </div>
+
+                <span id="fireBadge" class="status-badge neutral">
+                    WAITING
+                </span>
+
+            </div>
+
+
+            <div class="validation-container">
+
+                <div class="counter">
+
+                    <span id="countValue">0</span>
+
+                    <span class="counter-total">/ 2</span>
+
+                </div>
+
+                <p>Detection Progress</p>
+
+
+                <div class="progress-track">
+
+                    <div
+                        id="progressBar"
+                        class="progress-bar"
+                    ></div>
+
+                </div>
+
+
+                <div class="steps">
+
+                    <div class="step" id="step1">
+
+                        <span>1</span>
+
+                        <small>First Detection</small>
+
+                    </div>
+
+                    <div class="step" id="step2">
+
+                        <span>2</span>
+
+                        <small>Second Detection</small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div id="detectionMessage" class="message-box">
+
+                Menunggu api terdeteksi oleh kamera.
+
+            </div>
+
+        </section>
+
+
+        <!-- MQTT SECTION -->
+        <section class="panel">
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>MQTT Communication</h2>
+
+                    <p>Communication with Mosquitto Broker</p>
+                </div>
+
+                <span id="mqttBadge" class="status-badge neutral">
+                    DISCONNECTED
+                </span>
+
+            </div>
+
+
+            <div class="mqtt-grid">
+
+                <div class="mqtt-card">
+
+                    <span class="card-label">MQTT TOPIC</span>
+
+                    <strong>robot/command</strong>
+
+                </div>
+
+
+                <div class="mqtt-card">
+
+                    <span class="card-label">COMMAND</span>
+
+                    <strong id="commandValue">WAITING</strong>
+
+                </div>
+
+            </div>
+
+
+            <div id="mqttMessage" class="message-box">
+
+                Menunggu validasi deteksi api.
+
+            </div>
+
+        </section>
+
+
+        <!-- ROBOT STATUS -->
+        <section class="robot-panel">
+
+            <div class="robot-icon">🤖</div>
+
+            <div class="robot-info">
+
+                <h2>Robot Status</h2>
+
+                <p id="robotMessage">
+                    Robot menunggu perintah START.
+                </p>
+
+            </div>
+
+            <div id="robotBadge" class="robot-badge">
+
+                STANDBY
+
+            </div>
+
+        </section>
+
+
+        <footer>
+
+            FIRE DETECTION SYSTEM · COMPUTER VISION · MQTT
+
+        </footer>
+
+    </div>
+
+    <script src="/script.js"></script>
+
+</body>
+
+</html>
