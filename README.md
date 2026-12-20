@@ -2,6 +2,16 @@
 
 Team robotics project at Universitas Pendidikan Indonesia, Purwakarta. An ESP32-S2 line-following robot that finds and extinguishes a flame autonomously, with a web dashboard for live telemetry, PID tuning and camera-based fire verification over MQTT.
 
+**Result:** full mission (start, extinguish, return) in about 19 seconds in the recorded demo run. Second-best robot in the cohort at the course demonstration, 2026.
+
+![Line-following fire-fighting robot](media/robot-top.jpg)
+
+## Demo
+
+[![Demo run: approach, flame found, flame out, return](media/demo-run.jpg)](media/demo-run.mp4)
+
+[Watch the demo video](media/demo-run.mp4) (20 s)
+
 ## Mission flow
 
 | Phase | What happens |
@@ -24,13 +34,27 @@ ESP32 firmware is maintained separately and is not part of this repository.
 - Developed and tuned the PID line-following control (Kp, Ki, Kd) to improve stability and reduce overshoot.
 - Programmed and integrated the ESP32-S2 firmware for sensor acquisition, motor control and the autonomous fire-fighting sequence.
 - Integrated MQTT (HiveMQ) for real-time telemetry between the ESP32 and the web dashboard.
-- Integrated webcam monitoring into the dashboard.
+- Built the webcam fire detection used to verify a flame before a mission starts.
 - Tested, debugged and tuned parameters to improve overall robot performance.
 
 ## Tech stack
 
 ESP32-S2 · Arduino IDE · C/C++ · PID control · MQTT (HiveMQ, Mosquitto) · JavaScript · HTML/CSS · Python · Flask · OpenCV · YOLO (Ultralytics)
 
-## Photos
+## Dashboard
 
-Robot and dashboard photos will be added.
+Screenshots taken in the dashboard's simulation mode, without the robot connected.
+
+| Mission control | PID tuning |
+|---|---|
+| ![Mission control page](media/dashboard-mission.jpg) | ![PID tuning page](media/dashboard-pid.jpg) |
+
+**Fire detection page:** webcam view, confidence threshold and two-step confirmation before the MQTT trigger is sent.
+
+![Fire detection page](media/dashboard-fire-detection.jpg)
+
+## Hardware
+
+| Front: 8-channel line sensor, 5-way flame sensor, fan | Assembly and wiring |
+|---|---|
+| ![Robot front](media/robot-front.jpg) | ![Robot assembly](media/robot-assembly.jpg) |
